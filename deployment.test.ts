@@ -1,5 +1,7 @@
-import { existsSync, readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { execFileSync } from 'node:child_process'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
@@ -61,6 +63,41 @@ describe('GitHub Pages export', () => {
     expect(workflow).toContain('npm run verify')
     expect(workflow).toContain('npm run prepare:deployment')
     expect(workflow).not.toContain('cp -R out/_next out/static-v1/_next')
+  })
+
+  describe('version.txt', () => {
+    const writeVersion = (commit: string) => {
+      const site = mkdtempSync(join(tmpdir(), 'version-'))
+      try {
+        mkdirSync(join(site, 'out'))
+        execFileSync(process.execPath, [resolve(process.cwd(), 'scripts/write-version.mjs')], {
+          cwd: site,
+          env: { ...process.env, GITHUB_SHA: commit },
+          stdio: 'pipe',
+        })
+        return readFileSync(join(site, 'out/version.txt'), 'utf8')
+      } finally {
+        rmSync(site, { force: true, recursive: true })
+      }
+    }
+
+    it('names the commit the site was built from', () => {
+      const commit = '0123456789abcdef0123456789abcdef01234567'
+
+      expect(writeVersion(commit)).toBe(`${commit}\n`)
+    })
+
+    it('fails the build instead of publishing a version nobody can match', () => {
+      expect(() => writeVersion('source')).toThrow(/full commit ID/)
+    })
+
+    it('is written by the step the deploy workflow runs', () => {
+      const packageJson = JSON.parse(
+        readFileSync(resolve(process.cwd(), 'package.json'), 'utf8'),
+      ) as { scripts: Record<string, string> }
+
+      expect(packageJson.scripts['prepare:deployment']).toContain('scripts/write-version.mjs')
+    })
   })
 
   it('previews the static export with the deployment server', () => {

@@ -13,7 +13,7 @@
     "build:atlas": "node scripts/build-atlas.mjs",
     "capture:entrance": "npm run build:atlas && node scripts/capture-gateway-entrance.mjs",
     "capture:gateway": "node scripts/capture-portfolio-gateway.mjs",
-    "prepare:deployment": "node scripts/prepare-deployment-assets.mjs",
+    "prepare:deployment": "node scripts/prepare-deployment-assets.mjs && node scripts/write-version.mjs",
     "serve:deployment": "node scripts/serve-deployment.mjs",
     "preview": "npm run build && npm run prepare:deployment && npm run serve:deployment",
     "start": "npm run preview",

@@ -1,0 +1,23 @@
+{
+  "check": "npm run verify && npm run prepare:deployment && grep -qx \"$(git rev-parse HEAD)\" out/version.txt",
+  "merge_deploys": true,
+  "why": "deploy.yml runs on every push to source and publishes to GitHub Pages at www.bretthaas.com. The Pages API confirms it (build_type: workflow). edge/wrangler.toml is a separate Cloudflare Worker that a merge doesn't deploy.",
+  "live": {
+    "version": "https://www.bretthaas.com/version.txt",
+    "pages": {
+      "https://www.bretthaas.com/": "Explore the portfolio",
+      "https://www.bretthaas.com/projects": "Court Vision",
+      "https://www.bretthaas.com/experience": "University of Virginia",
+      "https://www.bretthaas.com/llms.txt": "Brett Haas"
+    },
+    "deploy_files": [
+      "package.json",
+      "next.config.ts",
+      "scripts/prepare-deployment-assets.mjs",
+      "scripts/write-version.mjs",
+      "scripts/build-atlas.mjs",
+      "scripts/import-typescript-module.mjs"
+    ],
+    "wait": 1800
+  }
+}
