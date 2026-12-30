@@ -81,6 +81,15 @@ under reduced motion, and when client-side enhancements are unavailable.
 prepare the versioned static assets, and deploy `out/` through GitHub Pages.
 The custom domain is [www.bretthaas.com](https://www.bretthaas.com).
 
+### Automatic undo
+
+Each build writes the commit it came from to
+[/version.txt](https://www.bretthaas.com/version.txt). Agents merge with the
+`hands-off` command, which waits for that commit to go live, checks the pages
+listed in `.hands-off.json` and reverts the merge if the new version is broken.
+A change to the deploy setup itself is merged by hand. The Worker in `edge/`
+deploys separately, so this doesn't cover it.
+
 ### Agent-readable content
 
 `npm run prepare:deployment` also writes `/llms.txt` and a Markdown twin of
